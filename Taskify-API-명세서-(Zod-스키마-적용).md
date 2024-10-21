@@ -3,7 +3,7 @@
 이 문서는 Taskify 애플리케이션의 API 명세를 설명합니다. 각 엔드포인트의 request와 response 스키마는 Zod를 사용하여 정의되었습니다.
 
 - **버전**: 1.0.0
-- **기본 URL**: /
+- **Swagger URL**: https://sp-taskify-api.vercel.app/docs
 
 ## Zod 스키마 정의
 
