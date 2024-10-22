@@ -552,6 +552,18 @@ const CardDetailSchema = CardSchema.extend({
 - **인증**: Bearer 토큰 필요
 - **Response**: 204 No Content
 
+#### 카드 이미지 업로드
+
+- **POST** `[/{teamId}/columns/{columnId}/card-image](https://sp-taskify-api.vercel.app/docs/#/Columns/UploadImage)`
+- **설명**: 컬럼에 카드 이미지를 업로드합니다.
+- **인증**: Bearer 토큰 필요
+- **Request Body**: multipart/form-data (image 필드)
+- **Response Schema**:
+  ```typescript
+  z.object({
+    imageUrl: z.string().url(),
+  });
+
 ### Comments
 
 #### 댓글 생성
