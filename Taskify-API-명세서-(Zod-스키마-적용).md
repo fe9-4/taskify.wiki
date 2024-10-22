@@ -32,7 +32,9 @@ export const UserSchema = z.object({
   createdAt: DateSchema,
   updatedAt: DateSchema,
 });
+
 export type User = z.infer<typeof UserSchema>;
+
 ```
 # authSchema.ts(Auth 관련 스키마)
 ```typescript
