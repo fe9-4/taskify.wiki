@@ -7,43 +7,145 @@
 
 ## Zod 스키마 정의
 
+# commonSchema.ts(공통 스키마)
 ```typescript
 import { z } from "zod";
 
 // 에러 응답 스키마
-const ErrorResponseSchema = z.object({
+export const ErrorResponseSchema = z.object({
   message: z.string(),
 });
 
-// 날짜 관련 스키마
-const DateSchema = z.string().transform((date) => new Date(date).toLocaleDateString());
+export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+
+// Date 관련 스키마
+export const DateSchema = z.string().transform((date) => new Date(date).toLocaleDateString());
+
+export type Date = z.infer<typeof DateSchema>;
 
 // User 관련 스키마
-const UserSchema = z.object({
-  id: z.number(),
-  email: z.string().email(),
+export const UserSchema = z.object({
+  id: z.string(),
+  email: z.string(),
   nickname: z.string(),
-  profileImageUrl: z.string().nullable(),
+  profileImageUrl: z.string(),
   createdAt: DateSchema,
   updatedAt: DateSchema,
 });
-
-// Auth 관련 스키마
-const LoginRequestSchema = z.object({
-  email: z.string().email(),
-  password: z.string(),
+export type User = z.infer<typeof UserSchema>;
+```
+# authSchema.ts(Auth 관련 스키마)
+```typescript
+// request schema
+export const LoginSchema = z.object({
+  email: z
+    .string()
+    .email("이메일 형식으로 작성해 주세요.")
+    .regex(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, "올바른 이메일 형식이 아닙니다."),
+  password: z
+    .string()
+    .min(8, "8자 이상 입력해 주세요.")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+      "비밀번호는 최소 8자 이상이며, 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다."
+    ),
 });
 
-const LoginResponseSchema = z.object({
+export type Login = z.infer<typeof LoginSchema>;
+
+export const ChangePasswordSchema = z.object({
+  password: z
+    .string()
+    .min(8, "8자 이상 입력해 주세요.")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+      "비밀번호는 최소 8자 이상이며, 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다."
+    ),
+  newPassword: z
+    .string()
+    .min(8, "8자 이상 입력해 주세요.")
+    .regex(
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+      "비밀번호는 최소 8자 이상이며, 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다."
+    ),
+});
+```
+# userSchema.ts(User 관련 스키마)
+```typescript
+import { z } from "zod";
+import { UserSchema } from "./commonSchema";
+
+// request schema
+export const SignupSchema = z
+  .object({
+    email: z
+      .string()
+      .email("이메일 형식으로 작성해 주세요.")
+      .regex(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, "올바른 이메일 형식이 아닙니다."),
+    password: z
+      .string()
+      .min(8, "8자 이상 입력해주세요.")
+      .max(100, "비밀번호는 최대 100자까지 가능합니다")
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/,
+        "비밀번호는 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다."
+      ),
+    nickname: z
+      .string()
+      .min(2, "2자 이상으로 작성해 주세요.")
+      .max(10, "10자 이하로 작성해 주세요.")
+      .regex(/^[가-힣a-zA-Z0-9]+$/, "닉네임은 한글, 영문, 숫자만 사용 가능합니다."),
+    confirmPassword: z.string(),
+    terms: z.boolean().refine((val) => val === true, {
+      message: "이용약관에 동의해주세요",
+    }),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "비밀번호가 일치하지 않습니다.",
+    path: ["confirmPassword"],
+  });
+
+export type Signup = z.infer<typeof SignupSchema>;
+
+export const UpdateUserProfileSchema = z.object({
+  nickname: z
+    .string()
+    .min(2, "2자 이상으로 작성해 주세요.")
+    .max(10, "10자 이하로 작성해 주세요.")
+    .regex(/^[가-힣a-zA-Z0-9]+$/, "닉네임은 한글, 영문, 숫자만 사용 가능합니다."),
+  profileImageUrl: z.string().url("올바른 URL 형식이 아닙니다."),
+});
+
+export type UpdateUserProfile = z.infer<typeof UpdateUserProfileSchema>;
+
+// response schema
+export const SignupResponseSchema = z.object({
   user: UserSchema,
-  accessToken: z.string(),
 });
 
-const ChangePasswordRequestSchema = z.object({
-  password: z.string(),
-  newPassword: z.string().min(8),
+export type SignupResponse = z.infer<typeof SignupResponseSchema>;
+
+export const UserProfileResponseSchema = z.object({
+  user: UserSchema,
 });
 
+export type UserProfileResponse = z.infer<typeof UserProfileResponseSchema>;
+
+export const UpdateUserProfileResponseSchema = z.object({
+  user: UserSchema,
+});
+
+export type UpdateUserProfileResponse = z.infer<typeof UpdateUserProfileResponseSchema>;
+
+export const UploadUserProfileImageResponseSchema = z.object({
+  profileImageUrl: z.string(),
+});
+
+export type UploadUserProfileImageResponse = z.infer<typeof UploadUserProfileImageResponseSchema>;
+```
+
+# 나머지는 참고용 스키마
+```typescript
 // Card 관련 스키마
 const CardSchema = z.object({
   id: z.number(),
