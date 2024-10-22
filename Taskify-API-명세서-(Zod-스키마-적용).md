@@ -36,6 +36,9 @@ export type User = z.infer<typeof UserSchema>;
 ```
 # authSchema.ts(Auth 관련 스키마)
 ```typescript
+import { z } from "zod";
+import { UserSchema } from "./commonSchema";
+
 // request schema
 export const LoginSchema = z.object({
   email: z
@@ -69,6 +72,17 @@ export const ChangePasswordSchema = z.object({
       "비밀번호는 최소 8자 이상이며, 대문자, 소문자, 숫자, 특수문자를 포함해야 합니다."
     ),
 });
+
+export type ChangePassword = z.infer<typeof ChangePasswordSchema>;
+
+// response schema
+export const LoginResponseSchema = z.object({
+  user: UserSchema,
+  accessToken: z.string(),
+});
+
+export type LoginResponse = z.infer<typeof LoginResponseSchema>;
+
 ```
 # userSchema.ts(User 관련 스키마)
 ```typescript
