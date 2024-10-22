@@ -10,7 +10,7 @@
 ```typescript
 import { z } from "zod";
 
-// 공통 스키마
+// 에러 응답 스키마
 const ErrorResponseSchema = z.object({
   message: z.string(),
 });
