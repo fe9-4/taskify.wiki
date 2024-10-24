@@ -17,81 +17,17 @@
   - **성능 문제**: `react-query`와 `jotai`는 경량의 라이브러리로, Provider를 추가한다고 해서 큰 성능 저하가 발생하지 않습니다.
   - **불필요한 의존성**: 하지만, 해당 라이브러리를 사용하지 않는 페이지에서 굳이 Provider를 포함해야 하느냐는 질문은 타당합니다.
 
-### **대안 제시**
-
-1. **Provider 범위 축소**:
-   - **Layout 분리**:
-     - `AuthLayout`과 `NonAuthLayout`으로 레이아웃을 분리합니다.
-     - `AuthLayout`은 `react-query`와 `jotai`의 Provider를 포함하며, `Header`를 사용하는 페이지에서만 이 Layout을 사용합니다.
-     - `NonAuthLayout`은 Provider 없이 구성하며, `Header`를 사용하지 않는 페이지에서 사용합니다.
-
-   - **구현 예시**:
-
-     ```tsx
-     // layouts/AuthLayout.tsx
-     import { PropsWithChildren, useState } from "react";
-     import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-     import { Provider } from "jotai";
-     import Header from "@/components/Header";
-
-     export default function AuthLayout({ children }: PropsWithChildren) {
-       const [queryClient] = useState(() => new QueryClient());
-
-       return (
-         <QueryClientProvider client={queryClient}>
-           <Provider>
-             <Header />
-             <main>{children}</main>
-           </Provider>
-         </QueryClientProvider>
-       );
-     }
-     ```
-
-     ```tsx
-     // layouts/NonAuthLayout.tsx
-     import { PropsWithChildren } from "react";
-
-     export default function NonAuthLayout({ children }: PropsWithChildren) {
-       return <main>{children}</main>;
-     }
-     ```
-
-     ```tsx
-     // app/page.tsx (예시 페이지)
-     import AuthLayout from "@/layouts/AuthLayout";
-
-     export default function Page() {
-       return <div>내용</div>;
-     }
-
-     Page.getLayout = function getLayout(page: React.ReactElement) {
-       return <AuthLayout>{page}</AuthLayout>;
-     };
-     ```
-
-2. **Conditional Rendering**:
-   - `Header` 컴포넌트 내부에서 `useAuth` 훅의 사용을 조건부로 처리합니다.
-   - 예를 들어, 인증이 필요한 페이지에서만 `useAuth`를 호출하도록 수정합니다.
-   - 하지만 이 방법은 복잡성을 증가시킬 수 있으므로, Layout 분리가 더 효율적일 수 있습니다.
-
-3. **Provider를 필요한 컴포넌트에서만 사용**:
-   - `Header` 컴포넌트 자체를 `react-query`와 `jotai`의 Provider로 감싸는 방법입니다.
-   - 그러나 Provider는 트리 구조 상위에 위치해야 하므로, 이 방법은 제한적일 수 있습니다.
-
-### **팀원 설득 방안**
+### **이점과 권장사항**
 
 - **이점 설명**:
   - **유지 보수성 향상**: Layout을 분리함으로써 각 페이지의 의존성을 명확히 관리할 수 있습니다.
   - **성능 최적화**: 필요한 페이지에만 Provider를 적용하여 불필요한 리소스 소비를 방지합니다.
 
-- **데모 제공**:
-  - 간단한 예제를 통해 Layout 분리 전후의 동작을 비교하여 보여줍니다.
-  - 성능 측정 결과를 공유하여 Provider 추가로 인한 영향이 미미함을 증명합니다.
+- **권장사항**:
+  - Provider의 전역 적용은 불가피합니다: Header가 모든 페이지에 포함되어 있고, useAuth 훅이 Provider를 필요로 하기 때문에, 
+    Provider를 특정 페이지에서만 적용하는 것은 불가능합니다.
 
-- **팀원 의견 수렴**:
-  - 팀원들의 의견과 우려를 충분히 경청하고, 그들의 아이디어를 반영합니다.
-  - 함께 코드를 리뷰하고 최적의 방안을 찾는 collaborative한 접근을 취합니다.
+  - ClientLayout을 활용하여 필요한 부분만 클라이언트 컴포넌트로 처리: 이렇게 하면 성능 저하 없이 문제를 해결할 수 있습니다.
 
 ### **최종 제안**
 
